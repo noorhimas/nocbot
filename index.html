@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADL NOC Assistant | Axiata Digital Labs</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-orange: #f7941e;
+            --primary-dark: #ebaa6d;
+            --primary-blue: #0056b3;
+            --dark-text: #2C3E50;
+            --light-gray: #F8F9FA;
+            --medium-gray: #6C757D;
+            --accent-teal: #20c997;
+            --white: #ffffff;
+            --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--dark-text);
+            background-color: var(--light-gray);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .filled {
+            color: var(--primary-orange);
+        }
+
+        /* Chat Container */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: var(--white);
+            box-shadow: var(--shadow-medium);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: var(--primary-dark);
+            color: var(--white);
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .chat-brand {
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-brand img {
+            height: 36px;
+            margin-right: 12px;
+        }
+
+        .chat-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .chat-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-header {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--white);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .btn-header:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Chat Body */
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background-color: #f9fafb;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .welcome-message {
+            text-align: center;
+            margin: 2rem 0 3rem;
+            padding: 0 1rem;
+        }
+
+        .welcome-message h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+            color: var(--dark-text);
+        }
+
+        .welcome-message p {
+            color: var(--medium-gray);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .quick-action-btn {
+            background: var(--white);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            border-radius: 24px;
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            color: var(--dark-text);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: var(--shadow-light);
+        }
+
+        .quick-action-btn:hover {
+            background: var(--primary-orange);
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(247, 148, 30, 0.3);
+        }
+
+        /* Chatbase Container */
+        .chatbase-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-medium);
+            background: var(--white);
+            margin-top: 1rem;
+            display: none; /* Initially hidden */
+        }
+
+        .chatbase-iframe {
+            flex: 1;
+            border: none;
+            min-height: 500px;
+        }
+
+        /* Chat Toggle */
+        .chat-toggle {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .toggle-btn {
+            background: var(--primary-orange);
+            color: var(--white);
+            border: none;
+            border-radius: 24px;
+            padding: 10px 24px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(247, 148, 30, 0.3);
+        }
+
+        .toggle-btn:hover {
+            background: #e68518;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(247, 148, 30, 0.4);
+        }
+
+        /* Footer */
+        .chat-footer {
+            padding: 1.25rem 2rem;
+            background: var(--white);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .contact-details {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+        }
+
+        .contact-item i {
+            color: var(--primary-orange);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 50%;
+            color: var(--medium-gray);
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: var(--primary-orange);
+            color: var(--white);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-header {
+                padding: 1rem 1.25rem;
+            }
+            
+            .chat-title {
+                font-size: 1.25rem;
+            }
+            
+            .chat-body {
+                padding: 1rem;
+            }
+            
+            .welcome-message h2 {
+                font-size: 1.5rem;
+            }
+            
+            .contact-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .contact-details {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .quick-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .quick-action-btn {
+                width: 100%;
+                max-width: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="chat-brand">
+                    <a class="navbar-brand" href="#home">
+                <img src="Src/ADL_Logo.png" alt="Axiata Digital Labs Logo" style="height: 42px; margin-right: 8px; vertical-align: middle;">
+            </a>
+                <div>
+                    <h1 class="chat-title">NOC Assistant</h1>
+                    <p class="chat-subtitle">Axiata Digital Labs Network Operations Center</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-header" title="Minimize">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button class="btn-header" title="Close" onclick="window.close()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Body -->
+        <div class="chat-body" id="chatBody">
+            <!-- Welcome Message -->
+            <div class="welcome-message" id="welcomeMessage">
+                <h2>Hello! I'm your <span class="filled">NOC Assistant</span></h2>
+                <p>I can help you with information about our Network Operations Center services, team expertise, and how we can support your business infrastructure.</p>
+                
+                <div class="quick-actions">
+                    <button class="quick-action-btn" data-question="What is a Network Operations Center?">
+                        <i class="fas fa-info-circle me-2"></i>What is NOC?
+                    </button>
+                    <button class="quick-action-btn" data-question="What are the benefits of NOC services?">
+                        <i class="fas fa-chart-line me-2"></i>NOC Benefits
+                    </button>
+                    <button class="quick-action-btn" data-question="Who are the NOC experts at ADL?">
+                        <i class="fas fa-users me-2"></i>Meet Our Team
+                    </button>
+                    <button class="quick-action-btn" data-question="How can I contact the NOC team?">
+                        <i class="fas fa-headset me-2"></i>Contact Support
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chatbase Container -->
+            <div class="chatbase-container" id="chatbaseContainer">
+                <iframe 
+                    src="https://www.chatbase.co/chatbot-iframe/x_M091pHjUrTjSjbFsBqe"
+                    class="chatbase-iframe"
+                    frameborder="0"
+                    id="chatbaseIframe"
+                ></iframe>
+            </div>
+
+            <!-- Chat Toggle -->
+            <div class="chat-toggle">
+                <button class="toggle-btn" id="toggleChat">
+                    <i class="fas fa-robot me-2"></i>
+                    <span id="toggleText">Start Chat with NOC Assistant</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="chat-footer">
+            <div class="contact-info">
+                <div class="contact-details">
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span>0770481481</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>ServiceDesk@axiatadigitallabs.com</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-clock"></i>
+                        <span>24/7 Support Available</span>
+                    </div>
+                </div>
+                <div class="social-links">
+                    <a href="#" class="social-link" title="LinkedIn">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                    <a href="#" class="social-link" title="Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link" title="YouTube">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            const chatbaseContainer = document.getElementById('chatbaseContainer');
+            const toggleChat = document.getElementById('toggleChat');
+            const toggleText = document.getElementById('toggleText');
+            const chatbaseIframe = document.getElementById('chatbaseIframe');
+            
+            let chatVisible = false;
+            
+            // Toggle chat visibility
+            toggleChat.addEventListener('click', function() {
+                if (!chatVisible) {
+                    // Show chatbase container
+                    chatbaseContainer.style.display = 'flex';
+                    welcomeMessage.style.display = 'none';
+                    toggleText.textContent = 'Hide Chat Assistant';
+                    chatVisible = true;
+                    
+                    // Ensure iframe is loaded properly
+                    setTimeout(() => {
+                        chatbaseIframe.src = chatbaseIframe.src;
+                    }, 100);
+                } else {
+                    // Hide chatbase container
+                    chatbaseContainer.style.display = 'none';
+                    welcomeMessage.style.display = 'block';
+                    toggleText.textContent = 'Show Chat Assistant';
+                    chatVisible = false;
+                }
+            });
+            
+            // Quick action buttons - redirect to chatbase with predefined questions
+            document.querySelectorAll('.quick-action-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const question = this.getAttribute('data-question');
+                    
+                    // Show chatbase if not already visible
+                    if (!chatVisible) {
+                        chatbaseContainer.style.display = 'flex';
+                        welcomeMessage.style.display = 'none';
+                        toggleText.textContent = 'Hide Chat Assistant';
+                        chatVisible = true;
+                    }
+                    
+                    // Wait for iframe to load then send message
+                    setTimeout(() => {
+                        // This would typically require communication with the iframe
+                        // Since we can't directly control the iframe content due to CORS,
+                        // we'll just ensure the chat is visible for the user to ask
+                        console.log('Suggested question:', question);
+                    }, 1000);
+                });
+            });
+            
+            // Handle iframe load event
+            chatbaseIframe.addEventListener('load', function() {
+                console.log('Chatbase iframe loaded successfully');
+            });
+            
+            // Handle iframe error event
+            chatbaseIframe.addEventListener('error', function() {
+                console.error('Failed to load Chatbase iframe');
+                alert('Failed to load the chat assistant. Please try again later.');
+            });
+        });
+    </script>
+</body>
+</html>
